@@ -331,7 +331,7 @@ impl Bitboard {
         // %64 to tell the compiler that it'll be okay.
         let (magic, premask, postmask, attack) = magics[sq_idx % 64];
 
-        let bits = attack.len().leading_zeros() + 1;
+        let bits = (attack.len() as u64).leading_zeros() + 1;
 
         debug_assert!(1 << (64 - bits) == attack.len());
 
@@ -485,6 +485,7 @@ impl std::ops::Not for Bitboard {
     }
 }
 
+#[cfg(feature = "quickcheck")]
 #[mutants::skip]
 impl quickcheck::Arbitrary for Bitboard {
     fn arbitrary(g: &mut quickcheck::Gen) -> Self {
@@ -652,6 +653,7 @@ mod tests {
         assert_eq!(smeared, FULL);
     }
 
+    #[cfg(feature = "quickcheck")]
     quickcheck::quickcheck! {
         fn test_from_squares(bb: Bitboard) -> bool {
             let squares: Vec<_> = bb.iter().collect();
